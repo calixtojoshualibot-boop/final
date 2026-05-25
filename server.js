@@ -34,9 +34,8 @@ app.post("/api/login", async (req, res) => {
   const { email, password } = req.body;
   try {
     const [rows] = await pool.query("SELECT id, email, role, name, phone, address FROM users WHERE email = ? AND password = ?", [email, password]);
-    const users = rows as any[];
-    if (users.length > 0) {
-      res.json(users[0]);
+    if (rows.length > 0) {
+      res.json(rows[0]);
     } else {
       res.status(401).json({ error: "Invalid credentials" });
     }
@@ -106,9 +105,8 @@ app.delete("/api/caps/:id", async (req, res) => {
 app.get("/api/orders", async (req, res) => {
   try {
     const [rows] = await pool.query("SELECT * FROM orders ORDER BY date DESC");
-    const orders = rows as any[];
     // Parse items string back to JSON
-    const parsedOrders = orders.map(o => ({ ...o, items: JSON.parse(o.items) }));
+    const parsedOrders = rows.map(o => ({ ...o, items: JSON.parse(o.items) }));
     res.json(parsedOrders);
   } catch (err) {
     res.status(500).json({ error: err.message });
@@ -144,8 +142,7 @@ app.put("/api/orders/:id", async (req, res) => {
 app.get("/api/contact", async (req, res) => {
   try {
     const [rows] = await pool.query("SELECT * FROM contact LIMIT 1");
-    const contacts = rows as any[];
-    res.json(contacts[0] || {});
+    res.json(rows[0] || {});
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
@@ -175,3 +172,4 @@ app.get("*", (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, () => console.log(`NBA Vault Server running on port ${PORT}`));
+
